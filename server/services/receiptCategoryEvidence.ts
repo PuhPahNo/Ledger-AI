@@ -13,6 +13,7 @@ import {
   type Transaction,
 } from '../db/schema.js';
 import {
+  categorizationReasoningOptions,
   categoryMatchesTransactionDirection,
   categoryNameForKnownSignals,
   normalize,
@@ -148,7 +149,7 @@ async function inferReceiptCategoryWithAi(
       env.OPENAI_CATEGORIZATION_MODEL,
       () => client.responses.parse({
         model: env.OPENAI_CATEGORIZATION_MODEL,
-        reasoning: { effort: env.OPENAI_CATEGORIZATION_REASONING_EFFORT },
+        ...categorizationReasoningOptions(env.OPENAI_CATEGORIZATION_MODEL, env.OPENAI_CATEGORIZATION_REASONING_EFFORT),
         input: [{
           role: 'user',
           content: [{

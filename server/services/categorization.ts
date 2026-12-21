@@ -354,6 +354,17 @@ export function categorizationWebToolOptions(useWebSearch: boolean) {
     : {};
 }
 
+/**
+ * gpt-4.x models reject the reasoning parameter, so leave it off for them. This keeps a
+ * deploy safe if the hosting env var still names the old model.
+ */
+export function categorizationReasoningOptions(
+  model: string,
+  effort: 'none' | 'low' | 'medium' | 'high',
+): { reasoning?: { effort: 'none' | 'low' | 'medium' | 'high' } } {
+  return /^gpt-4/i.test(model) ? {} : { reasoning: { effort } };
+}
+
 export function categorizationRetryDelayMs(failureCount: number): number {
   return failureCount <= 1 ? 7 * DAY_MS : 30 * DAY_MS;
 }
@@ -514,7 +525,7 @@ async function requestCategorySuggestion(
     env.OPENAI_CATEGORIZATION_MODEL,
     () => client.responses.parse({
       model: env.OPENAI_CATEGORIZATION_MODEL,
-      reasoning: { effort: env.OPENAI_CATEGORIZATION_REASONING_EFFORT },
+      ...categorizationReasoningOptions(env.OPENAI_CATEGORIZATION_MODEL, env.OPENAI_CATEGORIZATION_REASONING_EFFORT),
       ...categorizationWebToolOptions(useWebSearch),
       input: [{
         role: 'user',
