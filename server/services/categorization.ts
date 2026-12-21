@@ -512,7 +512,7 @@ async function suggestCategoryWithAi(
   return null;
 }
 
-async function requestCategorySuggestion(
+export async function requestCategorySuggestion(
   client: OpenAI,
   input: CategorizeInput,
   availableCategories: CategoryCandidate[],

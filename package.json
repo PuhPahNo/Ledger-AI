@@ -23,7 +23,8 @@
     "assistant:eval": "tsx server/scripts/eval-assistant.ts",
     "admin:reset": "tsx server/scripts/reset-admin.ts",
     "qbo:mock": "tsx server/scripts/qbo-mock-server.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "categorization:smoke": "tsx server/scripts/smoke-categorization.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1053.0",
