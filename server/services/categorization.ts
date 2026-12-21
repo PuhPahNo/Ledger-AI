@@ -344,13 +344,25 @@ export function categorizationWebToolOptions(useWebSearch: boolean) {
   return useWebSearch
     ? {
         tools: [{
-          type: 'web_search_preview' as const,
+          type: 'web_search' as const,
           search_context_size: 'low' as const,
         }],
-        tool_choice: { type: 'web_search_preview' as const },
+        // The only tool offered, so 'required' forces exactly this search (capped below).
+        tool_choice: 'required' as const,
         max_tool_calls: 1,
       }
     : {};
+}
+
+/**
+ * gpt-4.x models reject the reasoning parameter, so leave it off for them. This keeps a
+ * deploy safe if the hosting env var still names the old model.
+ */
+export function categorizationReasoningOptions(
+  model: string,
+  effort: 'none' | 'low' | 'medium' | 'high',
+): { reasoning?: { effort: 'none' | 'low' | 'medium' | 'high' } } {
+  return /^gpt-4/i.test(model) ? {} : { reasoning: { effort } };
 }
 
 export function categorizationRetryDelayMs(failureCount: number): number {
@@ -500,7 +512,7 @@ async function suggestCategoryWithAi(
   return null;
 }
 
-async function requestCategorySuggestion(
+export async function requestCategorySuggestion(
   client: OpenAI,
   input: CategorizeInput,
   availableCategories: CategoryCandidate[],
@@ -513,6 +525,7 @@ async function requestCategorySuggestion(
     env.OPENAI_CATEGORIZATION_MODEL,
     () => client.responses.parse({
       model: env.OPENAI_CATEGORIZATION_MODEL,
+      ...categorizationReasoningOptions(env.OPENAI_CATEGORIZATION_MODEL, env.OPENAI_CATEGORIZATION_REASONING_EFFORT),
       ...categorizationWebToolOptions(useWebSearch),
       input: [{
         role: 'user',

@@ -11,6 +11,7 @@ import {
   validateRuleCategory,
   categorizationRetryDelayMs,
   categorizationWebToolOptions,
+  categorizationReasoningOptions,
   categoryNameForKnownSignals,
   categoryMatchesTransactionDirection,
   isAiEligibleCategory,
@@ -183,8 +184,8 @@ describe('AI categorization cost controls', () => {
 
   it('allows one low-context web lookup only for the explicit fallback request', () => {
     expect(categorizationWebToolOptions(true)).toEqual({
-      tools: [{ type: 'web_search_preview', search_context_size: 'low' }],
-      tool_choice: { type: 'web_search_preview' },
+      tools: [{ type: 'web_search', search_context_size: 'low' }],
+      tool_choice: 'required',
       max_tool_calls: 1,
     });
   });
@@ -338,5 +339,15 @@ describe('AI auto-apply threshold', () => {
     expect(shouldAutoApplyAiSuggestion({ source: 'ai_suggested', confidence: 0.84 })).toBe(false);
     expect(shouldAutoApplyAiSuggestion({ source: 'ai_suggested', confidence: null })).toBe(false);
     expect(shouldAutoApplyAiSuggestion({ source: 'auto_rule', confidence: 1 })).toBe(false);
+  });
+});
+
+describe('categorizationReasoningOptions', () => {
+  it('sends reasoning effort to reasoning models', () => {
+    expect(categorizationReasoningOptions('gpt-6-luna', 'low')).toEqual({ reasoning: { effort: 'low' } });
+  });
+
+  it('omits it for gpt-4.x models, which reject the parameter', () => {
+    expect(categorizationReasoningOptions('gpt-4.1-mini', 'low')).toEqual({});
   });
 });
