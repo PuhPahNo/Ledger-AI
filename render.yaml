@@ -45,7 +45,9 @@ services:
       - key: OPENAI_RECEIPT_MODEL
         value: gpt-5.5
       - key: OPENAI_CATEGORIZATION_MODEL
-        value: gpt-4.1-mini
+        value: gpt-6-luna
+      - key: OPENAI_CATEGORIZATION_REASONING_EFFORT
+        value: low
       - key: OPENAI_CATEGORIZATION_WEB_SEARCH
         value: "true"
       - key: OPENAI_CATEGORIZATION_DAILY_LIMIT

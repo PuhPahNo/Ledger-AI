@@ -344,10 +344,11 @@ export function categorizationWebToolOptions(useWebSearch: boolean) {
   return useWebSearch
     ? {
         tools: [{
-          type: 'web_search_preview' as const,
+          type: 'web_search' as const,
           search_context_size: 'low' as const,
         }],
-        tool_choice: { type: 'web_search_preview' as const },
+        // The only tool offered, so 'required' forces exactly this search (capped below).
+        tool_choice: 'required' as const,
         max_tool_calls: 1,
       }
     : {};
@@ -513,6 +514,7 @@ async function requestCategorySuggestion(
     env.OPENAI_CATEGORIZATION_MODEL,
     () => client.responses.parse({
       model: env.OPENAI_CATEGORIZATION_MODEL,
+      reasoning: { effort: env.OPENAI_CATEGORIZATION_REASONING_EFFORT },
       ...categorizationWebToolOptions(useWebSearch),
       input: [{
         role: 'user',

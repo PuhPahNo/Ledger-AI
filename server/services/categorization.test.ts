@@ -183,8 +183,8 @@ describe('AI categorization cost controls', () => {
 
   it('allows one low-context web lookup only for the explicit fallback request', () => {
     expect(categorizationWebToolOptions(true)).toEqual({
-      tools: [{ type: 'web_search_preview', search_context_size: 'low' }],
-      tool_choice: { type: 'web_search_preview' },
+      tools: [{ type: 'web_search', search_context_size: 'low' }],
+      tool_choice: 'required',
       max_tool_calls: 1,
     });
   });

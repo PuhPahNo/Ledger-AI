@@ -3,7 +3,7 @@ import { extractAiUsageEvent } from './aiUsageTelemetry.js';
 
 describe('extractAiUsageEvent', () => {
   it('records token details and actual web-search tool calls without prompt contents', () => {
-    expect(extractAiUsageEvent('categorization_web', 'gpt-4.1-mini', {
+    expect(extractAiUsageEvent('categorization_web', 'gpt-6-luna', {
       id: 'resp_123',
       status: 'completed',
       usage: {
@@ -19,7 +19,7 @@ describe('extractAiUsageEvent', () => {
       ],
     })).toEqual({
       workload: 'categorization_web',
-      model: 'gpt-4.1-mini',
+      model: 'gpt-6-luna',
       responseId: 'resp_123',
       status: 'completed',
       inputTokens: 240,

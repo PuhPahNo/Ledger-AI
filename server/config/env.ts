@@ -23,8 +23,12 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional().default(''),
   OPENAI_ASSISTANT_MODEL: z.string().default('gpt-5.5'),
   OPENAI_ASSISTANT_REASONING_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh']).default('medium'),
-  OPENAI_RECEIPT_MODEL: z.string().default('gpt-4.1-mini'),
-  OPENAI_CATEGORIZATION_MODEL: z.string().default('gpt-4.1-mini'),
+  OPENAI_RECEIPT_MODEL: z.string().default('gpt-5.5'),
+  // gpt-4.1-mini shuts down Jan 14, 2027; gpt-6-luna is OpenAI's listed replacement.
+  OPENAI_CATEGORIZATION_MODEL: z.string().default('gpt-6-luna'),
+  // gpt-6-luna is a reasoning model that defaults to 'medium'. Picking one category from
+  // a fixed list doesn't need that, so keep it low to hold down latency and cost.
+  OPENAI_CATEGORIZATION_REASONING_EFFORT: z.enum(['none', 'low', 'medium', 'high']).default('low'),
   // Keep hosted web search available as a second pass for merchants the base model
   // explicitly cannot identify. It is never exposed on the first-pass request.
   OPENAI_CATEGORIZATION_WEB_SEARCH: z.string().optional().default('true').transform((value) => value !== 'false'),
